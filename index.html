@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Touchless web navigation using hand gestures and on-device hand tracking.">
+  <title>GestureNav — Touchless Web Navigation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="GestureNav home">
+      <span class="brand-mark">G<span>N</span></span>
+      <span>Gesture<span class="brand-light">Nav</span></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a class="nav-link active" href="#home">Overview</a>
+      <a class="nav-link" href="#lab">Gesture lab</a>
+      <a class="nav-link" href="#how-it-works">Gestures</a>
+    </nav>
+    <div class="topbar-right">
+      <span class="privacy-pill"><span></span> ON-DEVICE PROCESSING</span>
+      <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme">◐</button>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="intro wrap">
+      <div class="intro-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> HUMAN COMPUTER INTERACTION · 01</div>
+        <h1>Your hands.<br><em>Your interface.</em></h1>
+        <p class="intro-text">Navigate this webpage with natural hand gestures. Hand landmarks are processed locally in your browser.</p>
+        <div class="intro-actions">
+          <a class="button button-primary" href="#lab">Open the lab <span aria-hidden="true">↘</span></a>
+          <span class="tiny-note"><span class="tiny-dot"></span> Camera requires HTTPS or localhost</span>
+        </div>
+      </div>
+      <div class="intro-graphic" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="orb-core"><span>✳</span></div>
+        <span class="graphic-label label-a">21 LANDMARKS</span>
+        <span class="graphic-label label-b">2 HANDS</span>
+        <span class="graphic-label label-c">LOCAL ONLY</span>
+      </div>
+    </section>
+
+    <section class="lab wrap" id="lab">
+      <div class="section-heading">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> LIVE PLAYGROUND</div><h2>Gesture <em>lab</em></h2></div>
+        <div class="lab-state" id="lab-state"><span class="state-dot"></span><span id="status-text">SYSTEM STANDBY</span></div>
+      </div>
+
+      <div class="lab-grid">
+        <section class="panel camera-panel" aria-label="Webcam hand tracking">
+          <div class="panel-top">
+            <div><span class="panel-index">01 / INPUT</span><h3>Camera feed</h3></div>
+            <span class="live-badge" id="camera-badge">OFFLINE</span>
+          </div>
+          <div class="camera-view" id="camera-view">
+            <video id="camera" playsinline muted></video>
+            <canvas id="landmark-canvas"></canvas>
+            <div class="camera-placeholder" id="camera-placeholder">
+              <div class="camera-icon">⌁</div><strong>Your camera preview</strong>
+              <span>Start tracking to allow webcam access</span>
+            </div>
+            <div class="camera-overlay"><span id="hand-count">NO HAND</span><span>LOCAL FEED</span></div>
+          </div>
+          <div class="camera-controls">
+            <button class="button button-primary start-button" id="start-button" type="button">Start tracking <span aria-hidden="true">→</span></button>
+            <p id="camera-message">Camera access is requested only when you start.</p>
+          </div>
+          <div class="control-status">
+            <span>GESTURE CONTROL</span>
+            <strong id="control-state">ACTIVE</strong>
+            <span class="status-help">Two fists pause · two thumbs up resume</span>
+          </div>
+        </section>
+
+        <section class="panel interaction-panel" aria-label="Gesture interaction preview">
+          <div class="panel-top">
+            <div><span class="panel-index">02 / OUTPUT</span><h3>Page interaction</h3></div>
+            <span class="mini-tag">BROWSER SANDBOX</span>
+          </div>
+          <div class="gesture-readout">
+            <span class="readout-icon" id="readout-icon">✳</span>
+            <div><span class="readout-label">PRIMARY HAND</span><strong id="gesture-name">Waiting for input</strong></div>
+            <span class="confidence" id="confidence">—</span>
+          </div>
+          <div class="secondary-readout">
+            <span>SECOND HAND</span><strong id="second-gesture">Not detected</strong>
+            <span class="hand-total" id="hand-total">0 / 2 HANDS</span>
+          </div>
+          <div class="gesture-stage" id="gesture-stage">
+            <div class="stage-grid"></div>
+            <div class="stage-label">PINCH TO SELECT · PINCH + MOVE TO DRAG</div>
+            <button class="stage-target" data-gesture-target id="stage-target" type="button">Pinch to select <span>↗</span></button>
+            <div class="drag-card" data-gesture-draggable id="drag-card">PINCH + DRAG ME</div>
+            <div class="stage-hint" id="stage-hint">Point to move the on-page cursor</div>
+            <div class="stage-cursor" id="stage-cursor"><span></span></div>
+          </div>
+          <div class="action-log">
+            <div class="log-head"><span>RECENT ACTIVITY</span><span id="event-count">00 EVENTS</span></div>
+            <div id="event-list" class="event-list"><div class="empty-event">Your gesture actions will appear here.</div></div>
+          </div>
+        </section>
+      </div>
+      <p class="browser-note"><strong>Browser boundary:</strong> this web app controls this page only. It cannot move your Windows cursor or control other applications/tabs.</p>
+    </section>
+
+    <section class="how wrap" id="how-it-works">
+      <div class="section-heading how-heading">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> GESTURE REFERENCE</div><h2>Move naturally.<br><em>Navigate freely.</em></h2></div>
+        <p class="how-lede">Use one hand for navigation. Use both hands together to pause or resume all gesture controls.</p>
+      </div>
+      <div class="gesture-cards">
+        <article class="gesture-card"><span class="card-number">01</span><div class="gesture-symbol">☝</div><h3>Pointing</h3><p>Move the index finger to guide the on-page cursor.</p><span class="card-action">CURSOR MOVEMENT <b>↗</b></span></article>
+        <article class="gesture-card"><span class="card-number">02</span><div class="gesture-symbol">👌</div><h3>Pinch</h3><p>Pinch to click a target. Keep pinching and move to drag the demo card.</p><span class="card-action">CLICK / DRAG <b>↗</b></span></article>
+        <article class="gesture-card"><span class="card-number">03</span><div class="gesture-symbol">✋</div><h3>Open palm</h3><p>Move your hand up or down to scroll the webpage continuously.</p><span class="card-action">VERTICAL SCROLL <b>↗</b></span></article>
+        <article class="gesture-card"><span class="card-number">04</span><div class="gesture-symbol">✌</div><h3>Victory swipe</h3><p>Swipe up for browser back; swipe down for browser forward.</p><span class="card-action">HISTORY NAVIGATION <b>↗</b></span></article>
+        <article class="gesture-card"><span class="card-number">05</span><div class="gesture-symbol">✊</div><h3>Two fists</h3><p>Show a fist with each hand to pause all gesture actions.</p><span class="card-action">PAUSE CONTROLS <b>↗</b></span></article>
+        <article class="gesture-card"><span class="card-number">06</span><div class="gesture-symbol">👍</div><h3>Two thumbs up</h3><p>Show thumbs up with both hands to resume gesture actions.</p><span class="card-action">RESUME CONTROLS <b>↗</b></span></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <a class="brand footer-brand" href="#home"><span class="brand-mark">G<span>N</span></span><span>Gesture<span class="brand-light">Nav</span></span></a>
+    <span>Touchless interaction · On-device hand tracking</span>
+    <a href="#home">BACK TO TOP ↑</a>
+  </footer>
+
+  <div class="virtual-cursor" id="virtual-cursor" aria-hidden="true"><span></span></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
